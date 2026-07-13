@@ -1,5 +1,6 @@
 package com.example.JWTAuthTask.exceptions;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,4 +31,5 @@ public class GlobalExceptionHandler {
         String responseBody = e.getMessage();
         return new ResponseEntity<>(responseBody,HttpStatus.NOT_FOUND);
     }
+
 }

@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+@Slf4j
 @Service
 public class JwtService {
     public static final String SECRET_KEY = "5367566859703373367639792F423F452848284D6251655468576D5A71347437";
@@ -23,11 +25,17 @@ public class JwtService {
     }
 
     public String createToken(Map<String,Object> claims, String email){
+        Date issuedAt = new Date();
+        Date expiration = new Date(System.currentTimeMillis() + 1000 * 60);
+
+        log.info("Issued At: {}", issuedAt);
+        log.info("Expires At: {}", expiration);
+
         return Jwts.builder()
                 .claims(claims)
                 .subject(email)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() * 1000*60*60*10))
+                .issuedAt(issuedAt)
+                .expiration(expiration)
                 .signWith(getSignKey(), Jwts.SIG.HS256)
                 .compact();
     }
@@ -42,7 +50,14 @@ public class JwtService {
         return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
     }
     private boolean isTokenExpired(String token) {
-        return extractClaim(token, Claims::getExpiration).before(new Date());
+        Date expiration = extractClaim(token, Claims::getExpiration);
+        Date now = new Date();
+
+        log.info("Expiration (ms): {}", expiration.getTime());
+        log.info("Current    (ms): {}", now.getTime());
+        log.info("Expired? {}", expiration.before(now));
+
+        return expiration.before(now);
     }
 
     private Claims extractAllClaims(String token) {
